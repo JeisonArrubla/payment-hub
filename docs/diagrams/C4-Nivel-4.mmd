@@ -1,0 +1,66 @@
+classDiagram
+    class GestorTransaccionesCredito {
+        -IRepositorioCredito repositorioCredito
+        -GestorCicloVidaCredito gestorCicloVida
+        +autorizarCompraBNPL(solicitud: SolicitudCredito) ResultadoAutorizacion
+        -verificarIdempotencia(idempotencyKey: String) Optional~Credito~
+    }
+
+    class GestorCicloVidaCredito {
+        -IRepositorioCredito repositorioCredito
+        +formalizarCredito(solicitud: SolicitudCredito, cupoAprobado: Decimal) Credito
+        -generarPagareDigital(credito: Credito) PagareDigital
+        -construirPlanAmortizacion(credito: Credito) List~CuotaAmortizacion~
+    }
+
+    class SolicitudCredito {
+        +UUID solicitudId
+        +String idempotencyKey
+        +String comercioId
+        +String compradorTokenId
+        +Decimal montoCompra
+        +Integer numeroCuotas
+        +Timestamp fechaSolicitud
+    }
+
+    class Credito {
+        +UUID creditoId
+        +String idempotencyKey
+        +String comercioId
+        +String compradorTokenId
+        +Decimal montoPrincipal
+        +Decimal saldoPendiente
+        +EstadoCredito estado
+        +Timestamp fechaOriginacion
+    }
+
+    class PagareDigital {
+        +UUID pagareId
+        +UUID creditoId
+        +String hashFirmaDigital
+        +Timestamp fechaEmision
+    }
+
+    class CuotaAmortizacion {
+        +UUID cuotaId
+        +UUID creditoId
+        +Integer numeroCuota
+        +Decimal valorCuota
+        +Date fechaVencimiento
+        +EstadoCuota estado
+    }
+
+    class IRepositorioCredito {
+        <<interface>>
+        +buscarPorIdempotencyKey(key: String) Optional~Credito~
+        +guardarTransaccionCompleta(credito: Credito, pagare: PagareDigital, cuotas: List~CuotaAmortizacion~) void
+        +obtenerCuotasVencidas(fechaCorte: Date) List~CuotaAmortizacion~
+    }
+
+    GestorTransaccionesCredito --> GestorCicloVidaCredito : delega formalización
+    GestorTransaccionesCredito --> IRepositorioCredito : consulta idempotencia
+    GestorTransaccionesCredito ..> SolicitudCredito : procesa
+    GestorCicloVidaCredito --> IRepositorioCredito : persiste atómicamente (ACID)
+    GestorCicloVidaCredito ..> Credito : crea
+    Credito "1" *-- "1" PagareDigital : respaldado por
+    Credito "1" *-- "1..*" CuotaAmortizacion : amortizado en

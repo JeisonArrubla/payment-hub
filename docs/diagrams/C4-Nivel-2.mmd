@@ -1,0 +1,34 @@
+C4Container
+    title Figura 2. Diagrama C4 Nivel 2 — Contenedores y Fronteras de Despliegue de PaymentHub
+
+    Person_Ext(comprador, "Comprador Final", "Usuario que financia compras en cuotas bajo modalidad BNPL")
+    Person_Ext(comercio, "Comercio Aliado", "Tienda afiliada que ofrece pago a cuotas en su checkout")
+
+    System_Ext(ecommerce, "Plataforma E-commerce Aliada", "Sistema externo de punto de pago que consume la API de PaymentHub")
+    System_Ext(buro, "Central de Riesgo Externa", "Buró de crédito consultado en tiempo real para scoring crediticio")
+    System_Ext(banco, "Pasarela de Pago / Banco", "Entidad financiera externa que ejecuta débitos automáticos y desembolsos")
+    System_Ext(sms_provider, "Proveedor de Mensajería SMS", "Gateway externo de telecomunicaciones para envío de alertas")
+
+    System_Boundary(paymenthub_boundary, "Frontera del Sistema y Despliegue: PaymentHub (VPC Privada)") {
+
+        Container_Boundary(app_tier, "Subred de Aplicación (Lógica en Capas)") {
+            Container(core_api, "Aplicación Core PaymentHub", "Monolito Modular en Capas (API REST)", "Ejecuta en memoria: Capa 1 API Facade (mTLS/WAF), Capa 2 Negocio (Riesgo, Crédito, Ciclo de Vida), Capa 3 DAL y Capa 4 Adaptadores")
+            Container(bg_worker, "Worker de Recaudo y Notificaciones", "Proceso en Segundo Plano (Scheduler)", "Consulta cuotas vencidas en BD y ejecuta débitos recurrentes y despacho asíncrono de SMS")
+        }
+
+        Container_Boundary(data_tier, "Subred Aislada de Datos (Sin Acceso Público)") {
+            ContainerDb(sql_db, "Base de Datos Relacional", "Motor SQL / PostgreSQL (ACID - CP)", "Persiste créditos, pagarés, cuotas y transacciones con cifrado AES-256 y consistencia fuerte")
+        }
+    }
+
+    Rel(comprador, ecommerce, "Realiza compra a cuotas", "HTTPS")
+    Rel(comercio, ecommerce, "Administra tienda y ventas", "HTTPS")
+    Rel(ecommerce, core_api, "1. Solicita aprobación BNPL", "Síncrono | HTTPS / TLS 1.3 + mTLS")
+    Rel(core_api, buro, "2. Consulta scoring crediticio", "Síncrono | HTTPS (Timeout 1.8s)")
+    Rel(core_api, sql_db, "3. Registra crédito, pagaré y cuotas", "Síncrono | SQL / SSL (ACID)")
+    Rel(bg_worker, sql_db, "4. Lee cuotas pendientes y actualiza estados", "Asíncrono | SQL / SSL")
+    Rel(bg_worker, banco, "5. Ejecuta órdenes de débito automático", "Asíncrono | HTTPS / REST")
+    Rel(bg_worker, sms_provider, "6. Envía alertas de aprobación y cobro", "Asíncrono | HTTPS / REST")
+    Rel(sms_provider, comprador, "Entrega notificaciones operativas", "SMS")
+
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

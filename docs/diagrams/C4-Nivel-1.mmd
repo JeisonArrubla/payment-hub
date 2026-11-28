@@ -1,0 +1,27 @@
+C4Context
+    title Figura 1. Diagrama C4 Nivel 1 — Diagrama de Contexto del Sistema PaymentHub
+
+    Person_Ext(comprador, "Comprador Final [STK-01]", "Usuario que solicita financiamiento BNPL en cuotas y recibe alertas")
+    Person_Ext(comercio, "Comercio Aliado [STK-02]", "Tienda afiliada que ofrece pago a cuotas en su checkout y recibe desembolso")
+    Person(entidad_financiera, "Entidad Financiera [STK-03]", "Patrocinador que define políticas de riesgo y supervisa la cartera crediticia")
+    Person(ciso, "Oficial de Seguridad - CISO [STK-04]", "Audita cumplimiento de PCI-DSS, Ley 1581 (Habeas Data) y bitácoras")
+
+    System(paymenthub, "PaymentHub", "Plataforma de microcréditos instantáneos BNPL: evaluación síncrona de riesgo, originación de deuda y recaudo automático")
+
+    System_Ext(ecommerce, "Plataforma E-commerce / POS Aliada", "Sistema externo de punto de venta que consume síncronamente la API de PaymentHub")
+    System_Ext(buro, "Central de Riesgo Externa", "Buró de crédito consultado en tiempo real para scoring crediticio")
+    System_Ext(banco, "Pasarela de Pago / Banco", "Entidad financiera externa que ejecuta débitos automáticos y dispersiones")
+    System_Ext(sms_provider, "Proveedor de Mensajería SMS", "Gateway externo de telecomunicaciones para envío de notificaciones operativas")
+
+    Rel(comprador, ecommerce, "Realiza compra en cuotas BNPL", "HTTPS")
+    Rel(comercio, ecommerce, "Administra tienda y ventas", "HTTPS")
+    Rel(ecommerce, paymenthub, "Solicita autorización BNPL y recibe confirmación", "Síncrono | HTTPS / TLS 1.3 + mTLS")
+    Rel(entidad_financiera, paymenthub, "Configura reglas de scoring y consulta cartera", "HTTPS")
+    Rel(ciso, paymenthub, "Audita logs inmutables y controles de seguridad", "HTTPS / Canal Auditado")
+
+    Rel(paymenthub, buro, "Consulta scoring crediticio en tiempo real", "Síncrono | HTTPS (Timeout 1.8s)")
+    Rel(paymenthub, banco, "Ejecuta débitos automáticos recurrentes y giros", "Asíncrono | HTTPS / REST")
+    Rel(paymenthub, sms_provider, "Envía alertas de aprobación y cobro", "Asíncrono | HTTPS / REST")
+    Rel(sms_provider, comprador, "Entrega notificaciones operativas", "SMS")
+
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
