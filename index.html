@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documento de Arquitectura de Software Base (SAD) — PaymentHub</title>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=3gTabnI0wS--0X8yAI57Tgdlt1FuowMV4f3Iybwku3t96o28oyoFaJv4tMmuX3vGjqL79fPnJ1kMwaZJfbMxbHK3O0fZ0l2lmts9t-NBWrEEaUL-_zU25b8WhXej5xwST6gX9jP4zlRY07b-cYycUVYWjqTsmzAwljGf3Ch6gGEtWB9vE2zycBMNIjJRsyiJnH02KrujQ9ey6hswanb87p-qhX03h_XbcEOiB4yBPBjjnTEIA6K4t2ylYoFZ4wLgQhdCCHjRZ4KbkMlqFqCnI_kiN1MwU-32c242gr_cTDh7fJIa7N-J09xH6Vcxx29-gvQYKifHl7bLUxbV1wRwKkPH2XYx4uYwaBgDB9uo5hM" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --azul-oscuro: #0d1b4c;
+      --azul: #1a2a6c;
+      --azul-claro: #2f4bd6;
+      --morado: #6a1b9a;
+      --acento: #00c2a8;
+      --acento-suave: rgba(0, 194, 168, 0.12);
+      --gradiente: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul) 48%, var(--morado) 100%);
+      --gradiente-suave: linear-gradient(135deg, rgba(26, 42, 108, 0.05) 0%, rgba(106, 27, 154, 0.07) 100%);
+      --bg: #f4f5fb;
+      --tarjeta: #ffffff;
+      --texto: #1f2233;
+      --texto-suave: #54566b;
+      --borde: #e3e5f5;
+      --sombra: 0 6px 24px rgba(26, 42, 108, 0.08);
+      --radio: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--texto);
+      line-height: 1.65;
+    }
+
+    /* Encabezado Corporativo */
+    .doc-header {
+      background: var(--gradiente);
+      color: #ffffff;
+      padding: 36px 5vw 32px;
+      box-shadow: var(--sombra);
+    }
+
+    .doc-header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0.85;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .doc-header h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .doc-header .subtitle {
+      margin: 10px 0 0;
+      font-size: 1rem;
+      opacity: 0.9;
+      max-width: 850px;
+    }
+
+    /* Barra de Navegación Rápida */
+    .toc-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--borde);
+      padding: 12px 5vw;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(13, 27, 76, 0.05);
+    }
+
+    .toc-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .toc-inner a {
+      color: var(--azul);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-inner a:hover {
+      background: var(--gradiente-suave);
+      color: var(--morado);
+    }
+
+    /* Contenedor Principal */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 5vw 64px;
+    }
+
+    /* Tarjetas */
+    .card {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      padding: 28px 32px;
+      margin-bottom: 26px;
+    }
+
+    .card.accent-teal {
+      border-left: 5px solid var(--acento);
+    }
+
+    .card.accent-purple {
+      border-left: 5px solid var(--morado);
+    }
+
+    h2.chapter-title {
+      color: var(--azul-oscuro);
+      font-size: 1.45rem;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--borde);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h3.section-title {
+      color: var(--azul);
+      font-size: 1.15rem;
+      margin: 24px 0 10px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul {
+      margin: 8px 0 16px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Tablas Corporativas */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--borde);
+      padding: 10px 14px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--gradiente);
+      color: #ffffff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:nth-child(even) td {
+      background: #faf9ff;
+    }
+
+    /* Badges y Chips */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-asr-yes {
+      background: #e0f7f4;
+      color: #00796b;
+      border: 1px solid #80cbc4;
+    }
+
+    .badge-asr-no {
+      background: #f1f2f6;
+      color: #54566b;
+      border: 1px solid #dcdde1;
+    }
+
+    .badge-status {
+      background: #e8eaf6;
+      color: var(--azul-oscuro);
+      border: 1px solid #c5cae9;
+    }
+
+    .code-tag {
+      font-family: 'Consolas', 'Courier New', monospace;
+      background: #eef0fa;
+      color: var(--azul-oscuro);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid #d5d9f0;
+      display: inline-block;
+      margin: 1px 2px;
+    }
+
+    /* Tarjetas de Escenarios RNF */
+    .rnf-box {
+      background: #fafaff;
+      border: 1px solid var(--borde);
+      border-left: 4px solid var(--azul-claro);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+
+    .rnf-box h4 {
+      margin: 0 0 10px;
+      color: var(--azul-oscuro);
+      font-size: 1.02rem;
+    }
+
+    .rnf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px 18px;
+      font-size: 0.9rem;
+    }
+
+    .rnf-item strong {
+      color: var(--morado);
+    }
+
+    /* Tarjetas de ADR */
+    .adr-card {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-top: 4px solid var(--morado);
+      border-radius: 12px;
+      padding: 22px 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(13, 27, 76, 0.05);
+    }
+
+    .adr-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--borde);
+    }
+
+    .adr-header h3 {
+      margin: 0;
+      color: var(--azul-oscuro);
+      font-size: 1.15rem;
+    }
+
+    .adr-meta {
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .adr-section {
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+    }
+
+    .adr-section strong.label {
+      color: var(--azul);
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    .pro {
+      color: #0b6e4f;
+      font-weight: 700;
+    }
+
+    .con {
+      color: #b02a37;
+      font-weight: 700;
+    }
+
+    /* Contenedor de Diagramas Mermaid */
+    .diagram-box {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.82rem;
+      color: var(--texto-suave);
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .doc-footer {
+      text-align: center;
+      padding: 24px 5vw 40px;
+      font-size: 0.82rem;
+      color: var(--texto-suave);
+      border-top: 1px solid var(--borde);
+    }
+
+    @media print {
+      .toc-bar {
+        display: none;
+      }
+      .card, .adr-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      body {
+        background: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO DEL DOCUMENTO -->
+  <header class="doc-header">
+    <div class="doc-header-inner">
+      <span class="eyebrow">Documento de Arquitectura de Software Base (SAD) · Línea Base v2.0</span>
+      <h1>PaymentHub — Plataforma Fintech de Microcréditos Instantáneos (BNPL)</h1>
+      <p class="subtitle">Especificación formal de drivers arquitectónicos, registros de decisiones (ADR), vistas jerárquicas C4 y matriz de trazabilidad extremo a extremo.</p>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN -->
+  <nav class="toc-bar">
+    <div class="toc-inner">
+      <a href="#resumen">0. Resumen y Control</a>
+      <a href="#drivers">1. Drivers Arquitectónicos</a>
+      <a href="#adrs">2. Decisiones (ADRs)</a>
+      <a href="#c4">3. Modelo C4</a>
+      <a href="#trazabilidad">4. Trazabilidad Global</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- SECCIÓN 0: CONTROL Y RESUMEN EJECUTIVO -->
+    <section id="resumen" class="card accent-teal">
+      <h2 class="chapter-title">0. Control Documental, Resumen Ejecutivo y Delimitación</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Atributo de Control</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sistema / Producto</strong></td>
+              <td><strong>PaymentHub</strong> — Plataforma <em>Fintech</em> de Microcréditos Instantáneos (<em>Buy Now, Pay Later</em> - BNPL)</td>
+            </tr>
+            <tr>
+              <td><strong>Organización / Contexto</strong></td>
+              <td>Institución Universitaria Pascual Bravo · Facultad de Ingeniería · Ingeniería de Software (2026-2)</td>
+            </tr>
+            <tr>
+              <td><strong>Autores (Arquitectos de Soluciones)</strong></td>
+              <td>Brayan Andrés Villa Arango · Jeison Esteban Arrubla Arango</td>
+            </tr>
+            <tr>
+              <td><strong>Supervisión Técnica</strong></td>
+              <td>Prof. Julián David Flórez Sánchez</td>
+            </tr>
+            <tr>
+              <td><strong>Versión y Estado</strong></td>
+              <td><span class="badge badge-status">v2.0 — Línea Base Consolidada (Aprobada)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Fecha de Emisión</strong></td>
+              <td>27 de noviembre de 2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">0.1 Propósito y Alcance Arquitectónico</h3>
+      <p><strong>PaymentHub</strong> es una plataforma distribuida de servicios financieros especializada en microcréditos instantáneos bajo la modalidad <em>Buy Now, Pay Later</em> (BNPL). Su propósito de negocio es habilitar a <strong>comercios aliados</strong> (tiendas <em>e-commerce</em> y puntos de venta físicos) para financiar ventas en tiempo real durante el <em>checkout</em>, garantizando el desembolso íntegro al comercio mientras permite a los <strong>compradores finales</strong> diferir el pago de sus adquisiciones en cuotas automáticas recurrentes.</p>
+
+      <ul>
+        <li><strong>Dentro del Alcance (<em>In-Scope</em>):</strong>
+          <ul>
+            <li>Puerta de enlace segura (<em>API Facade / Gateway</em>) con autenticación por firmas digitales, mTLS, control de tasa y mitigación OWASP Top 10 para comercios afiliados.</li>
+            <li>Evaluación síncrona en tiempo real del riesgo crediticio y capacidad de endeudamiento del comprador.</li>
+            <li>Orquestación transaccional con idempotencia, originación de crédito, emisión de pagaré digital y registro contable.</li>
+            <li>Generación de planes de amortización y ejecución automatizada de débitos recurrentes.</li>
+            <li>Despacho asíncrono de notificaciones operativas vía SMS y persistencia relacional bajo propiedades ACID.</li>
+          </ul>
+        </li>
+        <li><strong>Fuera del Alcance (<em>Out-of-Scope</em>):</strong>
+          <ul>
+            <li>Interfaces gráficas de usuario (<em>UI/UX</em>) de las plataformas <em>e-commerce</em> o puntos de venta de los comercios aliados.</li>
+            <li>Aplicaciones móviles nativas o portales bancarios de los usuarios finales.</li>
+            <li>Infraestructura interna de burós de crédito, redes bancarias y proveedores de telefonía SMS (tratados como sistemas externos integrados mediante contratos API).</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3 class="section-title">0.2 Matriz de Interesados (<em>Stakeholders</em>)</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Stakeholder / Rol</th>
+              <th>Expectativa Principal</th>
+              <th>Preocupación Crítica (Impacto ante Fallo)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code-tag">STK-01</span></td>
+              <td><strong>Comprador Final</strong><br><em>(Usuario)</em></td>
+              <td>Aprobación de crédito fluida, transparente y en segundos en el <em>checkout</em>, sin trámites físicos.</td>
+              <td>Congelamiento de la compra, rechazos erróneos o débitos dobles e indebidos en sus cuentas.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">STK-02</span></td>
+              <td><strong>Comercio Aliado</strong><br><em>(Merchant)</em></td>
+              <td>Incrementar la tasa de conversión ofreciendo pago a cuotas con liquidación garantizada de la venta.</td>
+              <td>Indisponibilidad de la API en picos de tráfico (ej. eventos masivos) o retrasos en el desembolso de fondos.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">STK-03</span></td>
+              <td><strong>Entidad Financiera</strong><br><em>(Patrocinador)</em></td>
+              <td>Maximizar el volumen de crédito colocado manteniendo la morosidad controlada mediante <em>scoring</em> preciso.</td>
+              <td>Descuadres contables, desembolsos duplicados por condiciones de carrera o aprobación de perfiles insolventes.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">STK-04</span></td>
+              <td><strong>Oficial de Seguridad y Cumplimiento (CISO)</strong></td>
+              <td>Confidencialidad e integridad de datos financieros y cumplimiento estricto de Ley 1581 (<em>Habeas Data</em>) y PCI-DSS.</td>
+              <td>Filtración de datos sensibles (PAN/CVV, cédulas), suplantación de identidad o ausencia de pistas de auditoría.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 1: DRIVERS ARQUITECTÓNICOS -->
+    <section id="drivers" class="card">
+      <h2 class="chapter-title">1. Drivers Arquitectónicos</h2>
+      <p>Los <em>drivers</em> arquitectónicos constituyen la base trazable de todas las decisiones estructurales de <strong>PaymentHub</strong>. Cada identificador es estable y referenciable desde los ADRs y las vistas C4.</p>
+
+      <!-- 1.1 REQUERIMIENTOS FUNCIONALES -->
+      <h3 class="section-title">1.1 Requerimientos Funcionales (RF)</h3>
+      <p>La siguiente tabla cataloga las capacidades funcionales del sistema e identifica explícitamente cuáles constituyen <strong>ASR (<em>Architecturally Significant Requirements</em>)</strong> por su impacto directo en la topología, seguridad, concurrencia o transaccionalidad de la plataforma.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre del Requerimiento</th>
+              <th>Descripción Funcional</th>
+              <th>Stakeholder</th>
+              <th>¿Es ASR?</th>
+              <th>Justificación de Impacto Arquitectónico</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code-tag">RF-001</span></td>
+              <td><strong>Autorización Unificada de Crédito en Checkout</strong></td>
+              <td>Exponer un punto único de integración REST (<code>/api/v1/credits/authorize</code>) para que los comercios envíen solicitudes de financiamiento BNPL, autentiquen su identidad y reciban un veredicto síncrono (<em>Aprobado</em> / <em>Rechazado</em>).</td>
+              <td><span class="code-tag">STK-01</span> <span class="code-tag">STK-02</span></td>
+              <td><span class="badge badge-asr-yes">Sí (ASR)</span></td>
+              <td>Define la frontera del sistema, impone el patrón <em>Facade</em>, exige validación perimetral (mTLS/WAF) y condiciona el flujo síncrono extremo a extremo.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-002</span></td>
+              <td><strong>Evaluación Síncrona de Riesgo Crediticio</strong></td>
+              <td>Evaluar en tiempo real la capacidad de endeudamiento del comprador aplicando reglas de negocio internas y consultando centrales de riesgo externas para determinar aprobación y cupo máximo.</td>
+              <td><span class="code-tag">STK-01</span> <span class="code-tag">STK-03</span></td>
+              <td><span class="badge badge-asr-yes">Sí (ASR)</span></td>
+              <td>Introduce una dependencia externa bloqueante en el <em>checkout</em> que obliga a aislar el adaptador de red y gestionar <em>timeouts</em> estrictos.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-003</span></td>
+              <td><strong>Orquestación Transaccional e Idempotencia de Compra</strong></td>
+              <td>Administrar el flujo de aprobación de compra asignando identificadores únicos por operación para evitar duplicidad ante reintentos y confirmar la garantía de desembolso al comercio.</td>
+              <td><span class="code-tag">STK-02</span> <span class="code-tag">STK-03</span></td>
+              <td><span class="badge badge-asr-yes">Sí (ASR)</span></td>
+              <td>Exige control de concurrencia, llaves de idempotencia y coordinación atómica entre evaluación de riesgo y formalización de deuda.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-004</span></td>
+              <td><strong>Formalización de Deuda, Pagaré Digital y Plan de Pagos</strong></td>
+              <td>Registrar la obligación contable en el libro mayor, generar el pagaré digital firmado y calcular la tabla de amortización con fechas y montos de cuotas programadas.</td>
+              <td><span class="code-tag">STK-01</span> <span class="code-tag">STK-03</span></td>
+              <td><span class="badge badge-asr-yes">Sí (ASR)</span></td>
+              <td>Demanda persistencia relacional con integridad referencial y propiedades ACID para garantizar consistencia financiera.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-005</span></td>
+              <td><strong>Ejecución Automatizada de Débitos Recurrentes</strong></td>
+              <td>Consultar periódicamente las cuotas vencidas o próximas a vencer y ejecutar órdenes de débito automático contra los medios de pago registrados del comprador mediante pasarelas bancarias.</td>
+              <td><span class="code-tag">STK-01</span> <span class="code-tag">STK-03</span></td>
+              <td><span class="badge badge-asr-yes">Sí (ASR)</span></td>
+              <td>Requiere desacoplar el procesamiento en segundo plano (<em>Worker/Scheduler</em>) del flujo síncrono de ventas para no degradar el <em>checkout</em>.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-006</span></td>
+              <td><strong>Despacho de Notificaciones Operativas SMS</strong></td>
+              <td>Enviar mensajes SMS al comprador y al comercio notificando resultados de evaluación crediticia, recordatorios de vencimiento y confirmaciones de débito exitoso o fallido.</td>
+              <td><span class="code-tag">STK-01</span> <span class="code-tag">STK-02</span></td>
+              <td><span class="badge badge-asr-no">No</span></td>
+              <td>Proceso auxiliar de comunicación; se resuelve mediante ejecución asíncrona no bloqueante hacia un proveedor externo.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-007</span></td>
+              <td><strong>Consulta de Estado y Saldo de Créditos</strong></td>
+              <td>Exponer interfaces de consulta para verificar el estado vigente de un crédito, su saldo pendiente y el historial de cuotas pagadas.</td>
+              <td><span class="code-tag">STK-01</span> <span class="code-tag">STK-03</span></td>
+              <td><span class="badge badge-asr-no">No</span></td>
+              <td>Operación estándar de lectura OLTP sobre la capa de persistencia sin impacto estructural adicional.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-008</span></td>
+              <td><strong>Trazabilidad y Bitácora Inmutable de Auditoría</strong></td>
+              <td>Registrar de forma inmutable todas las transacciones financieras, intentos de acceso, rechazos de seguridad y cambios de estado del crédito sin exponer datos sensibles.</td>
+              <td><span class="code-tag">STK-04</span></td>
+              <td><span class="badge badge-asr-yes">Sí (ASR)</span></td>
+              <td>Obliga a instrumentar interceptores transversales en la capa de entrada y persistencia auditables ante entes reguladores.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 1.2 REQUERIMIENTOS NO FUNCIONALES -->
+      <h3 class="section-title">1.2 Requerimientos No Funcionales (RNF — Escenarios de Calidad ISO/IEC 25010)</h3>
+      <p>Los atributos de calidad priorizados son <strong>Seguridad (Prioridad 1)</strong>, <strong>Fiabilidad (Prioridad 2)</strong> y <strong>Eficiencia de Rendimiento (Prioridad 3)</strong>. Cada requerimiento se especifica mediante los seis elementos formales del modelo de escenarios de calidad del SEI:</p>
+
+      <div class="rnf-box">
+        <h4><span class="code-tag">RNF-001</span> Seguridad: Protección contra Exfiltración y Robo de Datos Sensibles <span class="badge badge-asr-yes">Prioridad 1 · ASR</span></h4>
+        <div class="rnf-grid">
+          <div class="rnf-item"><strong>Fuente del estímulo:</strong> Atacante malicioso externo mediante intercepción de tráfico de red (<em>Man-in-the-Middle</em>) o intento de extracción no autorizada.</div>
+          <div class="rnf-item"><strong>Estímulo:</strong> Intento de captura o exfiltración de tokens de pago, números de cuenta o credenciales bancarias de compradores durante una solicitud de crédito.</div>
+          <div class="rnf-item"><strong>Artefacto:</strong> Componente <em>Fachada de Integración (API Facade)</em> y <em>Repositorio y Gestor de Persistencia Relacional (DAL)</em>.</div>
+          <div class="rnf-item"><strong>Entorno:</strong> Operación normal en entorno de producción bajo alto flujo síncrono de transacciones de compra.</div>
+          <div class="rnf-item"><strong>Respuesta:</strong> El sistema detecta la anomalía de acceso, bloquea la transmisión del <em>payload</em>, revoca los tokens de sesión comprometidos, aplica cifrado en tránsito (TLS 1.3) y en reposo (AES-256) con tokenización, y alerta al equipo de ciberseguridad.</div>
+          <div class="rnf-item"><strong>Medida de la respuesta:</strong> <strong>0%</strong> de credenciales o datos bancarios expuestos en texto plano; aislamiento de la amenaza en <strong>&lt; 100 ms</strong>; registro del <strong>100%</strong> del evento en la bitácora de auditoría conforme a Ley 1581 y PCI-DSS.</div>
+        </div>
+      </div>
+
+      <div class="rnf-box">
+        <h4><span class="code-tag">RNF-002</span> Seguridad: Autenticación de Comercios y Protección Perimetral OWASP <span class="badge badge-asr-yes">Prioridad 1 · ASR</span></h4>
+        <div class="rnf-grid">
+          <div class="rnf-item"><strong>Fuente del estímulo:</strong> Cliente no autorizado o actor malicioso desde internet pública.</div>
+          <div class="rnf-item"><strong>Estímulo:</strong> Envío de peticiones HTTP con firma digital adulterada, modificación del monto de compra en tránsito o intentos de inyección (OWASP Top 10 / abuso de tasa).</div>
+          <div class="rnf-item"><strong>Artefacto:</strong> Componente <em>Fachada de Integración (API Facade / Gateway)</em>.</div>
+          <div class="rnf-item"><strong>Entorno:</strong> Operación en producción durante ventanas comerciales regulares y picos promocionales.</div>
+          <div class="rnf-item"><strong>Respuesta:</strong> La fachada verifica firmas digitales asimétricas y certificados mTLS, valida el esquema JSON estricto, aplica políticas de <em>Rate Limiting</em> e inspecciona el tráfico mediante WAF bloqueando la petición antes de alcanzar la capa de negocio.</div>
+          <div class="rnf-item"><strong>Medida de la respuesta:</strong> <strong>0%</strong> de solicitudes manipuladas o no autenticadas enrutadas hacia el núcleo financiero; rechazo perimetral en <strong>&lt; 400 ms</strong>.</div>
+        </div>
+      </div>
+
+      <div class="rnf-box">
+        <h4><span class="code-tag">RNF-003</span> Fiabilidad: Integridad Transaccional ACID y Prevención de Duplicidad <span class="badge badge-asr-yes">Prioridad 2 · ASR</span></h4>
+        <div class="rnf-grid">
+          <div class="rnf-item"><strong>Fuente del estímulo:</strong> Comercio aliado (reintentos automáticos por <em>timeout</em> de red) o ejecución concurrente del planificador de recaudo.</div>
+          <div class="rnf-item"><strong>Estímulo:</strong> Recepción simultánea o repetida de una misma orden de autorización de compra o ejecución concurrente sobre una misma cuota vencida.</div>
+          <div class="rnf-item"><strong>Artefacto:</strong> <em>Gestor de Transacciones y Crédito</em>, <em>Servicio de Recaudo</em> y <em>Repositorio y Gestor de Persistencia Relacional (DAL)</em>.</div>
+          <div class="rnf-item"><strong>Entorno:</strong> Operación concurrente de alta demanda transaccional (OLTP).</div>
+          <div class="rnf-item"><strong>Respuesta:</strong> El sistema valida la llave única de idempotencia de la operación, aplica aislamiento transaccional estricto (ACID) mediante bloqueos controlados en base de datos y retorna el resultado original sin re-ejecutar efectos financieros.</div>
+          <div class="rnf-item"><strong>Medida de la respuesta:</strong> <strong>0%</strong> de desembolsos duplicados a comercios y <strong>0%</strong> de débitos dobles aplicados a compradores finales.</div>
+        </div>
+      </div>
+
+      <div class="rnf-box">
+        <h4><span class="code-tag">RNF-004</span> Fiabilidad: Política <em>Fail-Closed</em> ante Fallos de Persistencia o Partición de Red <span class="badge badge-asr-yes">Prioridad 2 · ASR</span></h4>
+        <div class="rnf-grid">
+          <div class="rnf-item"><strong>Fuente del estímulo:</strong> Falla de hardware/software en el motor de base de datos relacional o partición de red interna.</div>
+          <div class="rnf-item"><strong>Estímulo:</strong> Pérdida de conectividad o error crítico de escritura durante el registro de una obligación crediticia o actualización de pago.</div>
+          <div class="rnf-item"><strong>Artefacto:</strong> <em>Repositorio y Gestor de Persistencia Relacional (DAL)</em> y <em>Capa de Lógica de Negocio</em>.</div>
+          <div class="rnf-item"><strong>Entorno:</strong> Operación en producción con transacciones activas.</div>
+          <div class="rnf-item"><strong>Respuesta:</strong> El sistema aplica el principio <em>Fail-Closed</em>: aborta la transacción mediante <em>rollback</em> atómico, suspende temporalmente nuevas operaciones financieras para evitar inconsistencias contables, emite alertas de monitoreo y notifica indisponibilidad controlada al comercio hasta validar la restauración mediante respaldos.</div>
+          <div class="rnf-item"><strong>Medida de la respuesta:</strong> <strong>100%</strong> de consistencia contable preservada (0 registros huérfanos o corruptos) tras la recuperación del servicio.</div>
+        </div>
+      </div>
+
+      <div class="rnf-box">
+        <h4><span class="code-tag">RNF-005</span> Eficiencia de Rendimiento: Latencia de Autorización Síncrona en Checkout <span class="badge badge-asr-yes">Prioridad 3 · ASR</span></h4>
+        <div class="rnf-grid">
+          <div class="rnf-item"><strong>Fuente del estímulo:</strong> Comprador final confirmando una compra en el <em>checkout</em> de un comercio aliado.</div>
+          <div class="rnf-item"><strong>Estímulo:</strong> Solicitud síncrona de evaluación y aprobación de microcrédito BNPL.</div>
+          <div class="rnf-item"><strong>Artefacto:</strong> Flujo síncrono completo (<em>Fachada de Integración</em> &rarr; <em>Motor de Riesgo</em> &rarr; <em>Adaptador Externo</em> &rarr; <em>Gestor de Transacciones</em> &rarr; <em>Ciclo de Vida</em> &rarr; <em>DAL</em>).</div>
+          <div class="rnf-item"><strong>Entorno:</strong> Operación normal en producción con comunicación en memoria entre capas internas.</div>
+          <div class="rnf-item"><strong>Respuesta:</strong> Las capas internas ejecutan invocaciones directas en memoria sin saltos de red y el <em>Adaptador de Integraciones Externas</em> aplica un <em>timeout</em> estricto de 1.8 s sobre la consulta HTTPS al buró de crédito externo.</div>
+          <div class="rnf-item"><strong>Medida de la respuesta:</strong> Latencia interna entre capas <strong>&lt; 1 ms</strong>; tiempo total de respuesta al comercio <strong>&le; 2.0 segundos</strong> en operación nominal (techo máximo absoluto de <strong>3.0 segundos</strong> incluyendo contingencia externa).</div>
+        </div>
+      </div>
+
+      <!-- 1.3 RESTRICCIONES ARQUITECTÓNICAS -->
+      <h3 class="section-title">1.3 Restricciones Arquitectónicas (RC)</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Categoría</th>
+              <th>Descripción de la Restricción</th>
+              <th>Impacto en las Decisiones de Arquitectura</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code-tag">RC-001</span></td>
+              <td><strong>Regulatoria / Legal</strong></td>
+              <td>Cumplimiento obligatorio de la <strong>Ley 1581 de 2012</strong> (<em>Habeas Data</em> en Colombia) y del estándar <strong>PCI-DSS</strong> para el tratamiento de datos personales y financieros.</td>
+              <td>Prohíbe almacenar o registrar en logs datos sensibles de tarjetas (PAN, CVV); impone cifrado TLS 1.3, AES-256 y tokenización.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-002</span></td>
+              <td><strong>Técnica / Datos</strong></td>
+              <td>Uso de un modelo de persistencia único <strong>Relacional (SQL)</strong> bajo propiedades <strong>ACID</strong>, priorizando Consistencia y Tolerancia a Particiones (<strong>CP</strong> en Teorema CAP) sobre Disponibilidad (<strong>A</strong>).</td>
+              <td>Descarta bases de datos NoSQL o esquemas políglotas con consistencia eventual; obliga a centralizar el acceso a datos en una capa DAL transaccional.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-003</span></td>
+              <td><strong>Negocio / Operacional</strong></td>
+              <td>Restricción de costos y complejidad operativa en etapa inicial: no se dispone de equipo ni presupuesto para operar clústeres de microservicios, <em>service meshes</em> ni <em>brokers</em> de eventos distribuidos.</td>
+              <td>Condiciona el estilo hacia un <strong>Monolito Modular en Capas</strong> y asincronía basada en estados de BD en lugar de Kafka o RabbitMQ.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-004</span></td>
+              <td><strong>Técnica / Integración</strong></td>
+              <td>Los sistemas de buró de crédito, pasarela bancaria y envío de SMS son proveedores externos fuera del control de PaymentHub, integrados exclusivamente vía APIs REST/HTTPS.</td>
+              <td>Requiere encapsular clientes externos en una capa de infraestructura mediante adaptadores desacoplados con control de <em>timeouts</em> y reintentos.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-005</span></td>
+              <td><strong>Alcance de Producto</strong></td>
+              <td>PaymentHub provee únicamente servicios <em>backend</em> y APIs B2B; no desarrolla ni hospeda interfaces gráficas de usuario final (<em>frontends</em> de tiendas o apps móviles).</td>
+              <td>Define la <em>Fachada de Integración REST</em> como única interfaz de entrada de usuarios comerciales al sistema.</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-006</span></td>
+              <td><strong>Técnica / Latencia</strong></td>
+              <td>La consulta síncrona a la central de riesgo externa dispone de un presupuesto máximo de espera (<em>timeout</em>) de <strong>1.8 segundos</strong>.</td>
+              <td>Impone que la comunicación interna entre capas de negocio y persistencia ocurra en memoria (<em>In-Process</em>) para no consumir presupuesto de red.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 2: ADRs -->
+    <section id="adrs" class="card">
+      <h2 class="chapter-title">2. Architecture Decision Records (ADR)</h2>
+      <p>Siguiendo la práctica estándar de registro de decisiones arquitectónicas significativas (formato Nygard / arc42), cada ADR es inmutable una vez aceptado y documenta el razonamiento completo detrás de la arquitectura vigente de <strong>PaymentHub</strong>.</p>
+
+      <!-- ADR-001 -->
+      <article class="adr-card">
+        <div class="adr-header">
+          <h3>ADR-001: Adopción de Modelo de Datos Relacional (SQL) con Prioridad en Consistencia (CP)</h3>
+          <span class="badge badge-status">Aceptado (2026-09-12)</span>
+        </div>
+        <div class="adr-meta">
+          <strong>Drivers Relacionados:</strong>
+          <span class="code-tag">RF-003</span> <span class="code-tag">RF-004</span> <span class="code-tag">RF-008</span>
+          <span class="code-tag">RNF-003</span> <span class="code-tag">RNF-004</span>
+          <span class="code-tag">RC-001</span> <span class="code-tag">RC-002</span>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Contexto:</strong> PaymentHub gestiona activos financieros, originación de microcréditos, pagarés digitales, tablas de amortización y débitos recurrentes bajo patrones de acceso transaccionales (<strong>OLTP</strong>). Cualquier inconsistencia por condiciones de carrera o particiones de red puede provocar desembolsos duplicados a comercios o cobros dobles a clientes finales, generando pérdidas económicas directas y sanciones regulatorias.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Decisión:</strong> Se adopta un motor de base de datos <strong>Relacional (SQL)</strong> como paradigma único de persistencia del sistema, encapsulado en la Capa 3 mediante el componente <em>Repositorio y Gestor de Persistencia Relacional (DAL)</em>. En el marco del <strong>Teorema CAP</strong>, se selecciona el perfil <strong>CP (Consistencia y Tolerancia a Particiones)</strong>, sacrificando disponibilidad temporal mediante política <em>Fail-Closed</em> ante fallos de red o almacenamiento.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Consecuencias:</strong>
+          <ul>
+            <li><span class="pro">(+)</span> Garantías nativas <strong>ACID</strong> e integridad referencial estricta entre créditos, cuotas y movimientos contables.</li>
+            <li><span class="pro">(+)</span> Implementación directa de bloqueos transaccionales e idempotencia sin protocolos de consenso distribuido (ej. <em>Two-Phase Commit</em> o <em>Sagas</em>).</li>
+            <li><span class="con">(-)</span> Indisponibilidad temporal del servicio de autorización si la base de datos primaria sufre una caída o partición.</li>
+            <li><span class="con">(-)</span> El escalamiento horizontal de escrituras requerirá particionamiento (<em>sharding</em>) o rediseño si el volumen transaccional crece en órdenes de magnitud en etapas futuras.</li>
+          </ul>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Alternativas Consideradas:</strong>
+          <ul>
+            <li><em>Base de Datos NoSQL (MongoDB / DynamoDB):</em> Descartada porque su modelo de consistencia eventual no garantiza integridad financiera inmediata en saldos y desembolsos.</li>
+            <li><em>Persistencia Políglota (SQL + NoSQL):</em> Descartada para evitar complejidad operativa, sincronización dual de datos y sobrecostos de infraestructura en la etapa inicial.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ADR-002 -->
+      <article class="adr-card">
+        <div class="adr-header">
+          <h3>ADR-002: Implementación del Patrón Estructural GoF <em>Facade</em> en la Capa Límite de Integración</h3>
+          <span class="badge badge-status">Aceptado (2026-09-12)</span>
+        </div>
+        <div class="adr-meta">
+          <strong>Drivers Relacionados:</strong>
+          <span class="code-tag">RF-001</span> <span class="code-tag">RF-008</span>
+          <span class="code-tag">RNF-001</span> <span class="code-tag">RNF-002</span>
+          <span class="code-tag">RC-001</span> <span class="code-tag">RC-004</span> <span class="code-tag">RC-005</span>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Contexto:</strong> Autorizar una compra BNPL requiere coordinar múltiples operaciones internas: verificar firma digital del comercio, validar esquemas, inspeccionar tráfico contra amenazas OWASP Top 10, evaluar el <em>scoring</em> crediticio, formalizar el pagaré y programar cuotas. Exponer los subsistemas internos directamente a las tiendas afiliadas generaría acoplamiento crítico, incrementaría la superficie de ataque y rompería las integraciones en el <em>checkout</em> ante cualquier cambio interno.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Decisión:</strong> Se aplica el patrón estructural GoF <strong>Facade</strong> materializado en el componente <em>Fachada de Integración (API Facade / Gateway)</em> en la Capa 1. Este componente expone una única interfaz REST segura bajo TLS 1.3/mTLS (ej. <code>POST /api/v1/credits/authorize</code>) que oculta la orquestación interna y retorna un veredicto síncrono consolidado.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Consecuencias:</strong>
+          <ul>
+            <li><span class="pro">(+)</span> Simplifica la integración B2B de los comercios aliados a una única llamada síncrona en su pasarela de pago.</li>
+            <li><span class="pro">(+)</span> Centraliza los controles de <strong>Seguridad (Prioridad 1)</strong>: mTLS, firmas digitales, <em>Rate Limiting</em>, WAF, tokenización y auditoría inmutable sin almacenar PAN/CVV (PCI-DSS / Ley 1581).</li>
+            <li><span class="pro">(+)</span> Asegura la <em>prueba del cambio aislado</em>, permitiendo evolucionar reglas de riesgo o proveedores bancarios sin alterar contratos externos.</li>
+            <li><span class="con">(-)</span> Concentra todo el tráfico entrante en un único punto perimetral, exigiendo políticas rigurosas de control de tasa y aislamiento rápido (&lt; 100 ms).</li>
+          </ul>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Alternativas Consideradas:</strong>
+          <ul>
+            <li><em>Exposición directa de APIs internas por subsistema:</em> Descartada por acoplar el <em>checkout</em> de los comercios a la topología interna y multiplicar los saltos de red.</li>
+            <li><em>Múltiples fachadas específicas (BFF - Backend for Frontend):</em> Descartada porque todos los consumidores son sistemas <em>e-commerce</em> bajo un contrato B2B estandarizado.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ADR-003 -->
+      <article class="adr-card">
+        <div class="adr-header">
+          <h3>ADR-003: Selección del Estilo de Arquitectura por Capas en 4 Niveles con Comunicación <em>In-Process</em></h3>
+          <span class="badge badge-status">Aceptado (2026-10-17)</span>
+        </div>
+        <div class="adr-meta">
+          <strong>Drivers Relacionados:</strong>
+          <span class="code-tag">RF-001</span> <span class="code-tag">RF-002</span> <span class="code-tag">RF-003</span> <span class="code-tag">RF-004</span>
+          <span class="code-tag">RNF-001</span> <span class="code-tag">RNF-003</span> <span class="code-tag">RNF-005</span>
+          <span class="code-tag">RC-003</span> <span class="code-tag">RC-006</span>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Contexto:</strong> PaymentHub debe responder solicitudes de crédito en el <em>checkout</em> en menos de 2 segundos, descontando hasta 1.8 segundos consumidos por la consulta síncrona al buró de crédito externo. Al mismo tiempo, necesita estructurar 8 componentes con alta cohesión y bajo acoplamiento sin asumir los costos ni la complejidad operacional de sistemas distribuidos.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Decisión:</strong> Se adopta el estilo de <strong>Arquitectura por Capas (<em>Layered Architecture</em> / Monolito Modular)</strong> organizado en cuatro niveles horizontales con aislamiento estricto: <strong>Capa 1 (Integración)</strong>, <strong>Capa 2 (Lógica de Negocio)</strong>, <strong>Capa 3 (Persistencia DAL)</strong> y <strong>Capa 4 (Infraestructura)</strong>. La comunicación entre componentes internos durante el flujo síncrono se realiza mediante invocaciones directas de interfaces en memoria (<em>In-Process</em>) dentro del mismo proceso de ejecución.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Consecuencias:</strong>
+          <ul>
+            <li><span class="pro">(+)</span> Reduce la latencia de comunicación interna entre capas a <strong>&lt; 1 ms</strong>, maximizando el margen disponible para la consulta externa al buró de crédito.</li>
+            <li><span class="pro">(+)</span> Facilita la gestión de transacciones ACID locales y simplifica la trazabilidad de auditoría mediante flujos unidireccionales.</li>
+            <li><span class="pro">(+)</span> Minimiza costos de infraestructura y despliegue al evitar orquestadores distribuidos o <em>service meshes</em>.</li>
+            <li><span class="con">(-)</span> Impide escalar individualmente un componente específico de negocio sin replicar el artefacto completo.</li>
+            <li><span class="con">(-)</span> La cohabitación en un mismo proceso exige disciplina arquitectónica para evitar saltos indebidos entre capas.</li>
+          </ul>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Alternativas Consideradas:</strong>
+          <ul>
+            <li><em>Arquitectura de Microservicios:</em> Descartada por alto costo operativo, sobrecarga de latencia de red inter-servicios y complejidad de consistencia distribuida (<em>Saga</em>) en operaciones financieras.</li>
+            <li><em>Arquitectura Cliente-Servidor sin estratificación interna:</em> Descartada por carecer de separación interna de responsabilidades entre lógica de negocio, persistencia e integraciones.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ADR-004 -->
+      <article class="adr-card">
+        <div class="adr-header">
+          <h3>ADR-004: Desacoplamiento Asíncrono Basado en Estados de BD y <em>Scheduler</em> para Recaudo y Notificaciones</h3>
+          <span class="badge badge-status">Aceptado (2026-10-17)</span>
+        </div>
+        <div class="adr-meta">
+          <strong>Drivers Relacionados:</strong>
+          <span class="code-tag">RF-004</span> <span class="code-tag">RF-005</span> <span class="code-tag">RF-006</span>
+          <span class="code-tag">RNF-003</span> <span class="code-tag">RNF-005</span>
+          <span class="code-tag">RC-002</span> <span class="code-tag">RC-003</span> <span class="code-tag">RC-004</span>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Contexto:</strong> El cobro automático de cuotas vencidas contra entidades bancarias y el envío de notificaciones SMS son procesos posteriores a la venta que no requieren interacción síncrona del comprador. Ejecutarlos dentro del hilo del <em>checkout</em> comprometería el tiempo límite de respuesta (&lt; 2 s), mientras que introducir un <em>broker</em> de mensajería externo violaría la restricción de simplicidad operativa inicial (<code>RC-003</code>).
+        </div>
+        <div class="adr-section">
+          <strong class="label">Decisión:</strong> Se implementa un esquema de <strong>comunicación asíncrona basada en estados persistidos en base de datos</strong> ejecutado por tareas programadas en segundo plano (<em>Worker / Scheduler</em>). El <em>Gestor del Ciclo de Vida del Crédito</em> persiste las cuotas en estado <code>PENDIENTE</code> en la Capa 3; de forma desacoplada, el <em>Servicio de Recaudo</em> consulta periódicamente las cuotas vencidas para procesar débitos vía el <em>Adaptador de Integraciones Externas</em>, y el <em>Sistema de Notificaciones</em> despacha alertas SMS en segundo plano de forma no bloqueante.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Consecuencias:</strong>
+          <ul>
+            <li><span class="pro">(+)</span> Aísla completamente la experiencia del <em>checkout</em> respecto a latencias o fallos de pasarelas bancarias de cobro y proveedores SMS.</li>
+            <li><span class="pro">(+)</span> Utiliza la base de datos relacional SQL como fuente única de verdad del estado de cada cuota, sin añadir componentes de infraestructura externos.</li>
+            <li><span class="con">(-)</span> El procesamiento de cobros opera por ventanas programadas y no por reacción instantánea a eventos en tiempo real.</li>
+            <li><span class="con">(-)</span> Exige mecanismos estrictos de bloqueo de filas e idempotencia bancaria para evitar débitos duplicados en ejecuciones concurrentes.</li>
+          </ul>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Alternativas Consideradas:</strong>
+          <ul>
+            <li><em>Arquitectura Orientada a Eventos con Broker Externo (Apache Kafka / RabbitMQ):</em> Descartada por sobrecosto de mantenimiento e infraestructura y complejidad de consistencia dual (<em>Outbox pattern</em>) innecesaria en la fase actual.</li>
+            <li><em>Ejecución síncrona acoplada al checkout:</em> Descartada por degradar el rendimiento de ventas y exponer la compra a fallos de proveedores auxiliares.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ADR-005 -->
+      <article class="adr-card">
+        <div class="adr-header">
+          <h3>ADR-005: Encapsulamiento de Integraciones Externas y Política <em>Fail-Closed</em> de Contingencia</h3>
+          <span class="badge badge-status">Aceptado (2026-10-17)</span>
+        </div>
+        <div class="adr-meta">
+          <strong>Drivers Relacionados:</strong>
+          <span class="code-tag">RF-002</span> <span class="code-tag">RF-005</span> <span class="code-tag">RF-006</span>
+          <span class="code-tag">RNF-002</span> <span class="code-tag">RNF-004</span> <span class="code-tag">RNF-005</span>
+          <span class="code-tag">RC-002</span> <span class="code-tag">RC-004</span> <span class="code-tag">RC-006</span>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Contexto:</strong> PaymentHub depende de terceros externos (Central de Riesgo, Pasarela Bancaria y Proveedor SMS) cuyas APIs, tiempos de respuesta y disponibilidad escapan al control directo de la organización. Asimismo, ante fallos en la persistencia o en la validación de seguridad, cualquier continuación operativa pondría en riesgo la integridad financiera.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Decisión:</strong> Se encapsulan todos los clientes de comunicación externa (HTTP/REST) dentro del componente <em>Adaptador de Integraciones Externas</em> en la Capa 4, aplicando un <em>timeout</em> estricto de <strong>1.8 segundos</strong> para la consulta síncrona al buró de crédito. Adicionalmente, ante errores críticos en la capa de persistencia o anomalías de seguridad, el sistema adopta una política <strong>Fail-Closed</strong> que detiene la transacción antes que comprometer la consistencia de los datos.
+        </div>
+        <div class="adr-section">
+          <strong class="label">Consecuencias:</strong>
+          <ul>
+            <li><span class="pro">(+)</span> Protege la capa de negocio frente a cambios de contrato o tecnología en bancos y centrales de riesgo (<em>prueba del cambio aislado</em>).</li>
+            <li><span class="pro">(+)</span> Garantiza que una lentitud en el buró externo nunca bloquee indefinidamente los hilos del servidor ni supere el umbral de <em>checkout</em>.</li>
+            <li><span class="pro">(+)</span> Preserva la integridad contable y regulatoria ante fallos críticos de base de datos.</li>
+            <li><span class="con">(-)</span> Ante caídas prolongadas de la base de datos o del buró externo sin contingencia local, se incrementa la tasa de rechazo temporal de transacciones.</li>
+          </ul>
+        </div>
+        <div class="adr-section">
+          <strong class="label">Alternativas Consideradas:</strong>
+          <ul>
+            <li><em>Invocación directa de SDKs/APIs externas desde la Capa de Negocio:</em> Descartada por acoplar las reglas financieras a protocolos HTTP de terceros y dificultar pruebas unitarias.</li>
+            <li><em>Política Fail-Open (aprobar operaciones en cola sin confirmar persistencia ACID):</em> Descartada por introducir riesgo inaceptable de fraude, doble desembolso e inconsistencia contable.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- CAPÍTULO 3: MODELO C4 -->
+    <section id="c4" class="card">
+      <h2 class="chapter-title">3. Vistas Arquitectónicas según el Modelo C4</h2>
+      <p>La representación estructural de <strong>PaymentHub</strong> se organiza jerárquicamente mediante los cuatro niveles del <strong>Modelo C4</strong> (Contexto, Contenedores, Componentes y Código), vinculando cada elemento con sus <em>drivers</em> y ADRs correspondientes.</p>
+
+      <!-- NIVEL 1 -->
+      <h3 class="section-title">3.1 Nivel 1 — Diagrama de Contexto del Sistema (<em>System Context</em>)</h3>
+      <p>En el nivel más alto de abstracción, <strong>PaymentHub</strong> se representa como una caja negra centrada en la originación y gestión de microcréditos BNPL. Interactúa con cuatro actores clave y cuatro sistemas externos fuera de su frontera de control:</p>
+      <ul>
+        <li><strong>Comprador Final (<span class="code-tag">STK-01</span>):</strong> Inicia la solicitud de pago a cuotas desde la tienda aliada y recibe notificaciones SMS sobre su crédito y débitos.</li>
+        <li><strong>Comercio Aliado (<span class="code-tag">STK-02</span>):</strong> Opera la <strong>Plataforma E-commerce / POS</strong>, la cual consume síncronamente la API de PaymentHub para autorizar ventas y recibir confirmación de desembolso (<span class="code-tag">RF-001</span>, <span class="code-tag">RF-003</span>).</li>
+        <li><strong>Entidad Financiera (<span class="code-tag">STK-03</span>):</strong> Define políticas de riesgo crediticio y supervisa la colocación y cartera del sistema (<span class="code-tag">RF-002</span>, <span class="code-tag">RF-004</span>).</li>
+        <li><strong>Oficial de Seguridad y Cumplimiento - CISO (<span class="code-tag">STK-04</span>):</strong> Audita el cumplimiento normativo de Ley 1581 y PCI-DSS mediante las bitácoras del sistema (<span class="code-tag">RF-008</span>, <span class="code-tag">RNF-001</span>, <span class="code-tag">RC-001</span>).</li>
+        <li><strong>Sistemas Externos (<span class="code-tag">RC-004</span>):</strong> <strong>Central de Riesgo Externo</strong> (provee <em>scoring</em> crediticio síncrono en &le; 1.8 s), <strong>Pasarela de Pago / Banco</strong> (ejecuta débitos recurrentes y dispersiones) y <strong>Proveedor SMS Externo</strong> (entrega mensajes operativos a usuarios).</li>
+      </ul>
+
+      <div class="diagram-box">
+        <img src="https://drive.google.com/thumbnail?id=12MeDlYfpbAsvK3IG6PHzcgP-guAz_cHP&sz=w1000" alt="Figura 1. Diagrama C4 Nivel 1 - Diagrama de Contexto del Sistema PaymentHub">
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Elemento C4</th>
+              <th>Tipo</th>
+              <th>Drivers Asociados</th>
+              <th>ADRs Relacionados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>PaymentHub (Sistema Central)</strong></td>
+              <td>Sistema en Alcance</td>
+              <td><span class="code-tag">RF-001</span> a <span class="code-tag">RF-008</span>, <span class="code-tag">RNF-001</span> a <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-001</span> a <span class="code-tag">RC-006</span></td>
+              <td><span class="code-tag">ADR-001</span> a <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>Plataforma E-commerce / POS</strong></td>
+              <td>Sistema Externo</td>
+              <td><span class="code-tag">RF-001</span>, <span class="code-tag">RF-003</span>, <span class="code-tag">RNF-002</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-005</span></td>
+              <td><span class="code-tag">ADR-002</span>, <span class="code-tag">ADR-003</span></td>
+            </tr>
+            <tr>
+              <td><strong>Central de Riesgo Externo</strong></td>
+              <td>Sistema Externo</td>
+              <td><span class="code-tag">RF-002</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-004</span>, <span class="code-tag">RC-006</span></td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>Pasarela de Pago / Banco</strong></td>
+              <td>Sistema Externo</td>
+              <td><span class="code-tag">RF-005</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">RC-004</span></td>
+              <td><span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>Proveedor SMS Externo</strong></td>
+              <td>Sistema Externo</td>
+              <td><span class="code-tag">RF-006</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-004</span></td>
+              <td><span class="code-tag">ADR-004</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- NIVEL 2 -->
+      <h3 class="section-title">3.2 Nivel 2 — Diagrama de Contenedores (<em>Containers</em>)</h3>
+      <p>Haciendo <em>zoom</em> dentro del límite de <strong>PaymentHub</strong> en coherencia con el estilo de <strong>Arquitectura por Capas</strong> (<span class="code-tag">ADR-003</span>), el sistema se materializa en tres unidades desplegables/ejecutables principales que garantizan simplicidad operativa (<span class="code-tag">RC-003</span>), aislamiento perimetral (<span class="code-tag">ADR-002</span>) y consistencia financiera ACID (<span class="code-tag">ADR-001</span>):</p>
+      <ul>
+        <li><strong>API Gateway &amp; WAF Perimetral (<code>Capa 1 - Borde</code>):</strong> Contenedor de entrada expuesto a internet que aplica TLS 1.3, autenticación mutua (mTLS), validación de firmas digitales, <em>Rate Limiting</em> e inspección WAF contra OWASP Top 10 (<span class="code-tag">RNF-001</span>, <span class="code-tag">RNF-002</span>).</li>
+        <li><strong>Aplicación Core PaymentHub (<code>Monolito Modular en Capas + Background Worker</code>):</strong> Contenedor principal de ejecución que aloja en un mismo proceso las capas de integración interna, lógica de negocio, acceso a datos y adaptadores externos. Ejecuta las transacciones síncronas en memoria (<code>&lt; 1 ms</code>) y alberga el planificador en segundo plano (<em>Scheduler/Worker</em>) para el recaudo recurrente y notificaciones (<span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span>).</li>
+        <li><strong>Base de Datos Relacional SQL (<code>Capa 3 - Persistencia ACID</code>):</strong> Motor de almacenamiento relacional (ej. PostgreSQL) configurado bajo el perfil <strong>CP</strong> del Teorema CAP con cifrado en reposo AES-256 (<span class="code-tag">ADR-001</span>, <span class="code-tag">RNF-001</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">RC-002</span>). Almacena créditos, pagarés digitales, cuotas en estado <code>PENDIENTE/PROCESADO</code> y bitácoras de auditoría.</li>
+      </ul>
+
+      <div class="diagram-box">
+        <img src="https://drive.google.com/thumbnail?id=18MeEMmTw_4KwLcImIO2rdnffbRiaHIsA&sz=w1000" alt="Figura 2. Diagrama C4 Nivel 2 - Contenedores y Fronteras de Despliegue de PaymentHub">
+    </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Contenedor</th>
+              <th>Rol Arquitectónico</th>
+              <th>Drivers Asociados</th>
+              <th>ADRs Relacionados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>API Gateway &amp; WAF Perimetral</strong></td>
+              <td>Protección perimetral, enrutamiento y cumplimiento PCI-DSS/Ley 1581</td>
+              <td><span class="code-tag">RF-001</span>, <span class="code-tag">RF-008</span>, <span class="code-tag">RNF-001</span>, <span class="code-tag">RNF-002</span>, <span class="code-tag">RC-001</span></td>
+              <td><span class="code-tag">ADR-002</span></td>
+            </tr>
+            <tr>
+              <td><strong>Aplicación Core PaymentHub</strong></td>
+              <td>Procesamiento síncrono en capas + <em>Scheduler</em> asíncrono</td>
+              <td><span class="code-tag">RF-001</span> a <span class="code-tag">RF-007</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-003</span>, <span class="code-tag">RC-006</span></td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>Base de Datos Relacional SQL</strong></td>
+              <td>Persistencia transaccional ACID (CP) y cola basada en estados</td>
+              <td><span class="code-tag">RF-003</span>, <span class="code-tag">RF-004</span>, <span class="code-tag">RF-005</span>, <span class="code-tag">RF-008</span>, <span class="code-tag">RNF-001</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">RNF-004</span>, <span class="code-tag">RC-002</span></td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- NIVEL 3 -->
+      <h3 class="section-title">3.3 Nivel 3 — Diagrama de Componentes (<em>Components</em>)</h3>
+      <p>Al abrir la <strong>Aplicación Core PaymentHub</strong> (y su frontera de integración), la arquitectura se organiza en <strong>4 capas horizontales estrictas</strong> que agrupan <strong>8 componentes de alta cohesión y bajo acoplamiento</strong>:</p>
+      <ul>
+        <li><strong>Capa 1 — Integración y Presentación (<code>Integration Layer</code>):</strong>
+          <ul>
+            <li><strong>1. Fachada de Integración (<code>API Facade / Gateway</code>):</strong> Enmascara la orquestación interna tras una interfaz REST única, valida firmas digitales, aplica WAF/Rate Limiting y asegura que ningún dato sensible (PAN/CVV) quede expuesto (<span class="code-tag">RF-001</span>, <span class="code-tag">RF-008</span>, <span class="code-tag">RNF-001</span>, <span class="code-tag">RNF-002</span>, <span class="code-tag">ADR-002</span>).</li>
+          </ul>
+        </li>
+        <li><strong>Capa 2 — Lógica de Negocio y Dominio (<code>Business Layer</code>):</strong>
+          <ul>
+            <li><strong>2. Motor de Evaluación de Riesgo Crediticio:</strong> Ejecuta reglas de <em>scoring</em> y coordina la consulta síncrona al buró externo para emitir un veredicto de aprobación y cupo máximo (<span class="code-tag">RF-002</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-006</span>).</li>
+            <li><strong>3. Gestor de Transacciones y Crédito:</strong> Orquesta la solicitud aprobada, verifica idempotencia para evitar compras duplicadas y confirma la garantía de desembolso al comercio (<span class="code-tag">RF-003</span>, <span class="code-tag">RNF-003</span>).</li>
+            <li><strong>4. Gestor del Ciclo de Vida del Crédito:</strong> Formaliza la obligación contable, genera el pagaré digital firmado y crea el plan de amortización con cuotas en estado <code>PENDIENTE</code> (<span class="code-tag">RF-004</span>, <span class="code-tag">RF-007</span>).</li>
+            <li><strong>5. Servicio de Recaudo (<code>Worker / Scheduler</code>):</strong> Opera en segundo plano consultando cuotas vencidas en la base de datos y orquestando los débitos recurrentes (<span class="code-tag">RF-005</span>, <span class="code-tag">ADR-004</span>).</li>
+          </ul>
+        </li>
+        <li><strong>Capa 3 — Persistencia y Acceso a Datos (<code>Data Access Layer - DAL</code>):</strong>
+          <ul>
+            <li><strong>6. Repositorio y Gestor de Persistencia Relacional (<code>SQL / ACID</code>):</strong> Abstrae el motor SQL, gestiona el <em>pool</em> de conexiones, controla transacciones atómicas (ACID/CP) y aplica la política <em>Fail-Closed</em> ante errores críticos (<span class="code-tag">RNF-003</span>, <span class="code-tag">RNF-004</span>, <span class="code-tag">RC-002</span>, <span class="code-tag">ADR-001</span>).</li>
+          </ul>
+        </li>
+        <li><strong>Capa 4 — Infraestructura y Servicios Auxiliares (<code>Infrastructure Layer</code>):</strong>
+          <ul>
+            <li><strong>7. Adaptador de Integraciones Externas (<code>Clients REST</code>):</strong> Encapsula los clientes HTTPS hacia la Central de Riesgo (con <em>timeout</em> de 1.8 s) y la Pasarela Bancaria (<span class="code-tag">RF-002</span>, <span class="code-tag">RF-005</span>, <span class="code-tag">RC-004</span>, <span class="code-tag">RC-006</span>, <span class="code-tag">ADR-005</span>).</li>
+            <li><strong>8. Sistema de Notificaciones:</strong> Despacha de forma asíncrona y no bloqueante los mensajes SMS hacia el proveedor externo (<span class="code-tag">RF-006</span>, <span class="code-tag">ADR-004</span>).</li>
+          </ul>
+        </li>
+      </ul>
+      
+      <div class="diagram-box">
+        <div class="diagram-caption">Figura 3. Diagrama C4 Nivel 3 — Componentes Internos Estructurados en 4 Capas Horizontales.</div>
+        <img src="https://drive.google.com/thumbnail?id=1mU5ZptEJ4luM-G1vDJ1Uwqlq4sLJt13L&sz=w1000" alt="Diagrama C4 Nivel 3">
+    </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th>Capa</th>
+              <th>Comunicación</th>
+              <th>Drivers Asociados</th>
+              <th>ADRs Relacionados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Fachada de Integración</strong></td>
+              <td>Capa 1: Integración</td>
+              <td>Síncrona (REST entrada / Memoria salida)</td>
+              <td><span class="code-tag">RF-001</span>, <span class="code-tag">RF-008</span>, <span class="code-tag">RNF-001</span>, <span class="code-tag">RNF-002</span>, <span class="code-tag">RC-001</span>, <span class="code-tag">RC-005</span></td>
+              <td><span class="code-tag">ADR-002</span>, <span class="code-tag">ADR-003</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. Motor de Evaluación de Riesgo</strong></td>
+              <td>Capa 2: Negocio</td>
+              <td>Síncrona (Memoria / HTTPS externo)</td>
+              <td><span class="code-tag">RF-002</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-006</span></td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. Gestor de Transacciones y Crédito</strong></td>
+              <td>Capa 2: Negocio</td>
+              <td>Síncrona (En memoria)</td>
+              <td><span class="code-tag">RF-003</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">RNF-005</span></td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-003</span></td>
+            </tr>
+            <tr>
+              <td><strong>4. Gestor del Ciclo de Vida del Crédito</strong></td>
+              <td>Capa 2: Negocio</td>
+              <td>Síncrona (En memoria hacia DAL)</td>
+              <td><span class="code-tag">RF-004</span>, <span class="code-tag">RF-007</span>, <span class="code-tag">RNF-003</span></td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span></td>
+            </tr>
+            <tr>
+              <td><strong>5. Servicio de Recaudo (Worker)</strong></td>
+              <td>Capa 2: Negocio</td>
+              <td>Asíncrona (Basada en estados BD)</td>
+              <td><span class="code-tag">RF-005</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">RNF-005</span></td>
+              <td><span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>6. Repositorio y Gestor DAL</strong></td>
+              <td>Capa 3: Persistencia</td>
+              <td>Síncrona (In-Process / SQL TCP)</td>
+              <td><span class="code-tag">RF-003</span>, <span class="code-tag">RF-004</span>, <span class="code-tag">RF-005</span>, <span class="code-tag">RF-008</span>, <span class="code-tag">RNF-001</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">RNF-004</span>, <span class="code-tag">RC-002</span></td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>7. Adaptador de Integraciones Externas</strong></td>
+              <td>Capa 4: Infraestructura</td>
+              <td>Síncrona (HTTPS REST con <em>Timeout</em>)</td>
+              <td><span class="code-tag">RF-002</span>, <span class="code-tag">RF-005</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-004</span>, <span class="code-tag">RC-006</span></td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-005</span></td>
+            </tr>
+            <tr>
+              <td><strong>8. Sistema de Notificaciones</strong></td>
+              <td>Capa 4: Infraestructura</td>
+              <td>Asíncrona (Segundo plano no bloqueante)</td>
+              <td><span class="code-tag">RF-006</span>, <span class="code-tag">RNF-005</span>, <span class="code-tag">RC-004</span></td>
+              <td><span class="code-tag">ADR-004</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- NIVEL 4 -->
+      <h3 class="section-title">3.4 Nivel 4 — Diagrama de Código (<em>Code Level</em> — Núcleo de Originación e Idempotencia)</h3>
+      <p>De acuerdo con las buenas prácticas del modelo C4, el Nivel 4 se documenta selectivamente únicamente sobre los módulos críticos de dominio donde la integridad transaccional y la idempotencia son determinantes (<span class="code-tag">RF-003</span>, <span class="code-tag">RF-004</span>, <span class="code-tag">RNF-003</span>, <span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-004</span>). El diagrama modela las clases de dominio e interfaces de repositorio que gobiernan la originación atómica del crédito, la emisión del pagaré digital y la generación de cuotas en estado <code>PENDIENTE</code>.</p>
+
+      <div class="diagram-box">
+        <div class="diagram-caption">Figura 4. Diagrama C4 Nivel 4 — Clases e Interfaces del Núcleo de Originación Crediticia e Idempotencia.</div>
+        <img src="https://drive.google.com/thumbnail?id=1hRPrqN-XM7Ga073P3DsrCQnuuzEIvB5k&sz=w1000" alt="Diagrama C4 Nivel 4 - Diagrama de Código de PaymentHub">
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 4: MATRIZ GLOBAL DE TRAZABILIDAD -->
+    <section id="trazabilidad" class="card accent-purple">
+      <h2 class="chapter-title">4. Matriz Global de Trazabilidad Arquitectónica</h2>
+      <p>La siguiente matriz consolida el gobierno extremo a extremo de <strong>PaymentHub</strong>, verificando que cada <em>driver</em> arquitectónico esté respaldado por al menos una decisión formal (ADR) y materializado en elementos concretos del modelo C4.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Driver ID</th>
+              <th>Tipo</th>
+              <th>Resumen del Driver</th>
+              <th>ADR(s) que lo Resuelven</th>
+              <th>Elementos C4 Impactados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code-tag">RF-001</span></td>
+              <td>Funcional (ASR)</td>
+              <td>Autorización unificada BNPL en <em>checkout</em></td>
+              <td><span class="code-tag">ADR-002</span>, <span class="code-tag">ADR-003</span></td>
+              <td><code>API Gateway &amp; WAF</code>, <code>Fachada de Integración</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-002</span></td>
+              <td>Funcional (ASR)</td>
+              <td>Evaluación síncrona de riesgo crediticio</td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>Motor de Riesgo</code>, <code>Adaptador Externo</code>, <code>Buró de Crédito</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-003</span></td>
+              <td>Funcional (ASR)</td>
+              <td>Orquestación transaccional e idempotencia</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-003</span></td>
+              <td><code>Gestor de Transacciones</code>, <code>DAL</code>, <code>GestorTransaccionesCredito</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-004</span></td>
+              <td>Funcional (ASR)</td>
+              <td>Formalización de deuda, pagaré y plan de cuotas</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span></td>
+              <td><code>Gestor Ciclo de Vida</code>, <code>DAL</code>, <code>Credito</code>, <code>PagareDigital</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-005</span></td>
+              <td>Funcional (ASR)</td>
+              <td>Débitos automáticos recurrentes en segundo plano</td>
+              <td><span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>Servicio de Recaudo (Worker)</code>, <code>DAL</code>, <code>Adaptador Externo</code>, <code>Banco</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-006</span></td>
+              <td>Funcional</td>
+              <td>Notificaciones operativas SMS no bloqueantes</td>
+              <td><span class="code-tag">ADR-004</span></td>
+              <td><code>Sistema de Notificaciones</code>, <code>Proveedor SMS Externo</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-007</span></td>
+              <td>Funcional</td>
+              <td>Consulta de estado y saldo de créditos</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-003</span></td>
+              <td><code>Gestor Ciclo de Vida</code>, <code>Repositorio DAL</code>, <code>Base de Datos SQL</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RF-008</span></td>
+              <td>Funcional (ASR)</td>
+              <td>Bitácora inmutable de auditoría y cumplimiento</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-002</span></td>
+              <td><code>Fachada de Integración</code>, <code>Base de Datos SQL</code>, <code>CISO</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RNF-001</span></td>
+              <td>Calidad (Seguridad)</td>
+              <td>0% exposición de datos sensibles; aislamiento &lt; 100 ms</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-002</span></td>
+              <td><code>API Gateway &amp; WAF</code>, <code>Fachada de Integración</code>, <code>Base de Datos SQL</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RNF-002</span></td>
+              <td>Calidad (Seguridad)</td>
+              <td>Autenticación mTLS/firmas y bloqueo OWASP &lt; 400 ms</td>
+              <td><span class="code-tag">ADR-002</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>API Gateway &amp; WAF</code>, <code>Fachada de Integración</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RNF-003</span></td>
+              <td>Calidad (Fiabilidad)</td>
+              <td>Integridad ACID y 0% desembolsos/débitos duplicados</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span></td>
+              <td><code>Gestor de Transacciones</code>, <code>Servicio de Recaudo</code>, <code>DAL</code>, <code>Base de Datos SQL</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RNF-004</span></td>
+              <td>Calidad (Fiabilidad)</td>
+              <td>Política <em>Fail-Closed</em> ante fallos de BD o red</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>Repositorio DAL</code>, <code>Base de Datos SQL</code>, <code>Capa de Negocio</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RNF-005</span></td>
+              <td>Calidad (Rendimiento)</td>
+              <td>Respuesta en <em>checkout</em> &le; 2.0 s (<em>timeout</em> externo 1.8 s)</td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>Aplicación Core (In-Process)</code>, <code>Adaptador Externo</code>, <code>Worker Recaudo</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-001</span></td>
+              <td>Restricción</td>
+              <td>Cumplimiento Ley 1581 (<em>Habeas Data</em>) y PCI-DSS</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-002</span></td>
+              <td><code>Fachada de Integración</code>, <code>Base de Datos SQL</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-002</span></td>
+              <td>Restricción</td>
+              <td>Paradigma único Relacional SQL con prioridad CP</td>
+              <td><span class="code-tag">ADR-001</span>, <span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>Repositorio DAL</code>, <code>Base de Datos SQL</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-003</span></td>
+              <td>Restricción</td>
+              <td>Simplicidad operativa inicial (sin microservicios/brokers)</td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-004</span></td>
+              <td><code>Aplicación Core PaymentHub (Monolito Modular en Capas)</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-004</span></td>
+              <td>Restricción</td>
+              <td>Integración vía APIs REST con terceros externos</td>
+              <td><span class="code-tag">ADR-002</span>, <span class="code-tag">ADR-004</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>Adaptador de Integraciones Externas</code>, <code>Sistema de Notificaciones</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-005</span></td>
+              <td>Restricción</td>
+              <td>Alcance exclusivo de <em>backend</em> y API B2B</td>
+              <td><span class="code-tag">ADR-002</span></td>
+              <td><code>Fachada de Integración</code>, <code>Plataforma E-commerce</code></td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">RC-006</span></td>
+              <td>Restricción</td>
+              <td>Presupuesto de espera máximo de 1.8 s con Buró Externo</td>
+              <td><span class="code-tag">ADR-003</span>, <span class="code-tag">ADR-005</span></td>
+              <td><code>Motor de Riesgo</code>, <code>Adaptador Externo</code>, <code>Central de Riesgo</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="doc-footer">
+    Documento de Arquitectura de Software Base (SAD) · <strong>PaymentHub</strong> · Institución Universitaria Pascual Bravo · 2026
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true
+      }
+    });
+  </script>
+</body>
+</html>
